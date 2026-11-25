@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buone Feste Da Jaguaro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Sfondo completamente trasparente */
+            background-color: transparent;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Canvas per la nevicata */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        /* 1. Ghirlanda con luci in alto al centro */
+        .top-lights {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 65%;
+            max-width: 750px;
+            z-index: 2;
+        }
+
+        .top-lights img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 2. Slitta con Babbo Natale subito sotto le luci, da destra verso sinistra */
+        .santa-sleigh {
+            position: absolute;
+            top: 20%;
+            right: -450px;
+            width: 340px;
+            max-width: 40vw;
+            z-index: 3;
+            animation: flyRightToLeft 11s linear infinite;
+        }
+
+        .santa-sleigh img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        @keyframes flyRightToLeft {
+            0% {
+                right: -450px;
+                transform: translateY(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-12px) rotate(-2deg);
+            }
+            50% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-12px) rotate(2deg);
+            }
+            100% {
+                right: 110vw;
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        /* 3. Scritta "Buone Feste Da Jaguaro" a sinistra */
+        .greeting-text {
+            position: absolute;
+            top: 54%;
+            left: 7%;
+            transform: translateY(-50%);
+            z-index: 2;
+            text-align: center;
+            line-height: 0.95;
+            user-select: none;
+        }
+
+        .greeting-text span {
+            display: block;
+            font-size: clamp(4.5rem, 8vw, 7.5rem);
+            color: #b81d24;
+            text-shadow: 
+                2px 2px 0px #d4af37,
+                -1px -1px 0px #d4af37,
+                1px -1px 0px #d4af37,
+                -1px 1px 0px #d4af37,
+                0px 0px 15px rgba(212, 175, 55, 0.8);
+        }
+
+        /* 4. Albero centrato verticalmente a destra */
+        .christmas-tree {
+            position: absolute;
+            top: 54%;
+            right: 5%;
+            transform: translateY(-50%);
+            width: 30%;
+            max-width: 350px;
+            z-index: 1;
+        }
+
+        .christmas-tree img,
+        .christmas-tree canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: contrast(1.2) brightness(1.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nevicata animata -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- 1. Luci in alto al centro -->
+    <div class="top-lights">
+        <img src="christmas-ornaments-clipart-boughs-10.gif" alt="Luci natalizie">
+    </div>
+
+    <!-- 2. Slitta sotto le luci -->
+    <div class="santa-sleigh">
+        <img src="babbo-natale.gif" alt="Slitta con Babbo Natale">
+    </div>
+
+    <!-- 3. Scritta Buone Feste Da Jaguaro a sinistra -->
+    <div class="greeting-text">
+        <span>Buone</span>
+        <span>Feste</span>
+        <span>Da</span>
+        <span>Jaguaro</span>
+    </div>
+
+    <!-- 4. Albero centrato a destra -->
+    <div class="christmas-tree" id="tree-container">
+        <img id="tree-img" src="alberodi natale2.gif" alt="Albero di Natale">
+    </div>
+
+    <!-- Libreria leggera per leggere e bucare lo sfondo nero di tutti i frame della GIF -->
+    <script src="https://unpkg.com/omggif@1.0.10/omggif.js"></script>
+    <script>
+        /* --- 1. RIMOZIONE SFONDO ALBERO GIF --- */
+        (async function () {
+            const img = document.getElementById('tree-img');
+            const container = document.getElementById('tree-container');
+
+            try {
+                const response = await fetch(img.src);
+                const buffer = await response.arrayBuffer();
+                const gifReader = new GifReader(new Uint8Array(buffer));
+
+                const width = gifReader.width;
+                const height = gifReader.height;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = width;
+                tempCanvas.height = height;
+                const tempCtx = tempCanvas.getContext('2d');
+                const frameImageData = tempCtx.createImageData(width, height);
+
+                const numFrames = gifReader.numFrames();
+                const frames = [];
+
+                for (let i = 0; i < numFrames; i++) {
+                    const frameInfo = gifReader.frameInfo(i);
+                    gifReader.decodeAndBlitFrameRGBA(i, frameImageData.data);
+                    tempCtx.putImageData(frameImageData, 0, 0);
+
+                    const cleanData = tempCtx.getImageData(0, 0, width, height);
+                    const pixels = cleanData.data;
+
+                    for (let p = 0; p < pixels.length; p += 4) {
+                        const r = pixels[p];
+                        const g = pixels[p + 1];
+                        const b = pixels[p + 2];
+                        const max = Math.max(r, g, b);
+
+                        if (max < 18) {
+                            pixels[p + 3] = 0;
+                        } else {
+                            pixels[p + 3] = Math.min(255, max * 1.35);
+                            pixels[p] = Math.min(255, (r / max) * 255);
+                            pixels[p + 1] = Math.min(255, (g / max) * 255);
+                            pixels[p + 2] = Math.min(255, (b / max) * 255);
+                        }
+                    }
+
+                    frames.push({
+                        data: cleanData,
+                        delay: (frameInfo.delay || 10) * 10
+                    });
+                }
+
+                img.style.display = 'none';
+                container.appendChild(canvas);
+
+                let currentFrame = 0;
+                function playGif() {
+                    ctx.putImageData(frames[currentFrame].data, 0, 0);
+                    const delay = frames[currentFrame].delay;
+                    currentFrame = (currentFrame + 1) % frames.length;
+                    setTimeout(playGif, delay);
+                }
+
+                playGif();
+            } catch (err) {
+                img.style.mixBlendMode = 'screen';
+            }
+        })();
+
+        /* --- 2. SIMULAZIONE CADUTA DELLA NEVE --- */
+        (function () {
+            const snowCanvas = document.getElementById('snow-canvas');
+            const ctx = snowCanvas.getContext('2d');
+
+            let width = snowCanvas.width = window.innerWidth;
+            let height = snowCanvas.height = window.innerHeight;
+
+            window.addEventListener('resize', function () {
+                width = snowCanvas.width = window.innerWidth;
+                height = snowCanvas.height = window.innerHeight;
+            });
+
+            const flakeCount = 130;
+            const flakes = [];
+
+            for (let i = 0; i < flakeCount; i++) {
+                flakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 3.5 + 1.2,
+                    speedY: Math.random() * 1.4 + 0.5,
+                    drift: Math.random() * Math.PI * 2,
+                    driftSpeed: Math.random() * 0.02 + 0.008,
+                    opacity: Math.random() * 0.65 + 0.35
+                });
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+                    ctx.shadowBlur = 4;
+                    ctx.fill();
+
+                    // Movimento verso il basso + leggera oscillazione laterale
+                    f.y += f.speedY;
+                    f.drift += f.driftSpeed;
+                    f.x += Math.sin(f.drift) * 0.6;
+
+                    // Ricomincia dall'alto quando esce dallo schermo
+                    if (f.y > height + f.radius) {
+                        f.y = -f.radius;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + f.radius) {
+                        f.x = -f.radius;
+                    } else if (f.x < -f.radius) {
+                        f.x = width + f.radius;
+                    }
+                }
+
+                requestAnimationFrame(drawSnow);
+            }
+
+            drawSnow();
+        })();
+    </script>
+
+</body>
+</html>
