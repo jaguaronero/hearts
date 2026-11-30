@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animazione Invernale</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b132b; /* Sfondo scuro per far risaltare neve e GIF */
+            overflow: hidden; /* Evita barre di scorrimento */
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Canvas per l'effetto neve */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Permette di cliccare attraverso la neve */
+            z-index: 1;
+        }
+
+        /* Contenitore principale degli elementi */
+        .stage {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+
+        /* Prima GIF: in alto al centro */
+        .top-gif {
+            max-width: 90%;
+            height: auto;
+            display: block;
+            margin-bottom: 15px; /* Distanza tra la prima e la seconda GIF */
+        }
+
+        /* Contenitore per lo scorrimento orizzontale */
+        .marquee-track {
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Seconda GIF: entra da destra ed esce a sinistra */
+        .sliding-gif {
+            display: block;
+            max-height: 250px; /* Limita l'altezza se necessario, rimuovi se la vuoi a dimensione originale */
+            width: auto;
+            position: relative;
+            animation: slideRightToLeft 10s linear infinite;
+        }
+
+        /* Animazione fluida da fuori schermo destra a fuori schermo sinistra */
+        @keyframes slideRightToLeft {
+            0% {
+                transform: translateX(100vw);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sfondo con neve -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Contenuti grafici -->
+    <div class="stage">
+        <!-- Primo link: in alto centrale -->
+        <img src="https://xatimg.com/image/a9AVNlPcE7nL.gif" alt="Immagine Centrale" class="top-gif">
+
+        <!-- Secondo link: scorre da destra verso sinistra appena sotto il primo -->
+        <div class="marquee-track">
+            <img src="https://xatimg.com/image/QUyRA53e9V6S.gif" alt="Immagine Scorrevole" class="sliding-gif">
+        </div>
+    </div>
+
+    <!-- Script per la caduta della neve -->
+    <script>
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        const snowflakes = [];
+        const flakeCount = 150; // Numero di fiocchi di neve
+
+        class Snowflake {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(initial = false) {
+                this.x = Math.random() * width;
+                this.y = initial ? Math.random() * height : -10;
+                this.radius = Math.random() * 3 + 1; // Dimensione fiocco
+                this.speedY = Math.random() * 1.5 + 0.5; // Velocità caduta
+                this.speedX = (Math.random() - 0.5) * 0.8; // Leggera oscillazione vento
+                this.opacity = Math.random() * 0.6 + 0.4;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+
+                // Se esce dal basso o dai lati, riposiziona in alto
+                if (this.y > height + 10) {
+                    this.reset();
+                }
+                if (this.x > width + 10) {
+                    this.x = -10;
+                } else if (this.x < -10) {
+                    this.x = width + 10;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < flakeCount; i++) {
+            snowflakes.push(new Snowflake());
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, width, height);
+            for (const flake of snowflakes) {
+                flake.update();
+                flake.draw();
+            }
+            requestAnimationFrame(animateSnow);
+        }
+
+        animateSnow();
+    </script>
+</body>
+</html>
