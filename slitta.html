@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animazioni in Alto</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* --- IMMAGINE CENTRALE IN ALTO --- */
+    .contenitore-centrale {
+      position: fixed;
+      top: 10px;       /* Distanza dal bordo alto */
+      left: 50%;       /* Sposta al 50% dello schermo */
+      transform: translateX(-50%); /* Centra perfettamente l'immagine */
+      z-index: 9998;
+      pointer-events: none;
+    }
+
+    /* --- SLITTA SCORREVOLE --- */
+    .contenitore-slitta {
+      position: fixed;
+      top: 10px;
+      left: 0;
+      width: 100%;
+      z-index: 9999;   /* Passa sopra all'immagine centrale */
+      pointer-events: none;
+    }
+
+    .slitta {
+      position: absolute;
+      left: 0;
+      top: 0;
+      animation: entraDestraEsceSinistra 12s linear infinite;
+    }
+
+    @keyframes entraDestraEsceSinistra {
+      0% {
+        transform: translateX(100vw);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Immagine fissa al centro in alto -->
+  <div class="contenitore-centrale">
+    <img src="https://xatimg.com/image/PNCFe2icHvQB.gif" alt="Immagine Centrale">
+  </div>
+
+  <!-- Slitta che scorre da destra a sinistra -->
+  <div class="contenitore-slitta">
+    <img src="https://xatimg.com/image/QUyRA53e9V6S.gif" alt="Slitta" class="slitta">
+  </div>
+
+</body>
+</html>
