@@ -11,8 +11,8 @@
             box-sizing: border-box;
         }
 
-        body {
-            background-color: #0b132b; /* Sfondo scuro per far risaltare neve e GIF */
+        html, body {
+            background-color: transparent; /* Sfondo trasparente */
             overflow: hidden; /* Evita barre di scorrimento */
             width: 100vw;
             height: 100vh;
@@ -59,7 +59,7 @@
         /* Seconda GIF: entra da destra ed esce a sinistra */
         .sliding-gif {
             display: block;
-            max-height: 250px; /* Limita l'altezza se necessario, rimuovi se la vuoi a dimensione originale */
+            max-height: 250px;
             width: auto;
             position: relative;
             animation: slideRightToLeft 10s linear infinite;
