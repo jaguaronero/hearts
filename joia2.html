@@ -1,0 +1,305 @@
+<!-- STILI CSS -->
+<style>
+  /* Stile comune per tutti i box (45px x 90px, border-radius 20px, top: 60px) */
+  .custom-box {
+    position: fixed;
+    top: 60px;
+    width: 90px;
+    height: 45px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #1e1e2f, #2d2b42);
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 0 8px rgba(255, 215, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    z-index: 9999;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-family: sans-serif;
+  }
+
+  .custom-box:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(255, 215, 0, 0.4);
+  }
+
+  /* Posizione sinistra e destra */
+  #box-joiarara {
+    left: 20px;
+  }
+
+  #box-neve {
+    right: 20px;
+  }
+
+  /* Posizione affianco a Neve (20px margine + 90px larghezza Neve + 10px spazio = 120px) */
+  #box-datetime {
+    right: 120px;
+  }
+
+  /* Testo interno dei box */
+  .box-label {
+    color: #ffd700;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    z-index: 2;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  /* Stelle dorate decorative */
+  .gold-star {
+    position: absolute;
+    color: #ffd700;
+    font-size: 10px;
+    pointer-events: none;
+    animation: twinkle 1.8s infinite alternate ease-in-out;
+  }
+
+  .star-1 { top: 4px; left: 10px; animation-delay: 0s; }
+  .star-2 { bottom: 5px; right: 12px; font-size: 8px; animation-delay: 0.6s; }
+  .star-3 { top: 5px; right: 14px; font-size: 9px; animation-delay: 1.2s; }
+
+  @keyframes twinkle {
+    0% { opacity: 0.4; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 6px #ffd700; }
+  }
+
+  /* Finestre a discesa */
+  .custom-modal {
+    display: none;
+    position: fixed;
+    top: 115px; /* Subito sotto i box (60px + 45px + 10px margine) */
+    background: #1e1e2f;
+    color: #ffffff;
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    border-radius: 15px;
+    padding: 15px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    z-index: 9998;
+    font-family: sans-serif;
+    font-size: 13px;
+  }
+
+  #joiarara-modal {
+    left: 20px;
+    width: 250px;
+  }
+
+  #datetime-modal {
+    right: 120px;
+    width: 220px;
+  }
+
+  .custom-modal.open {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Pulsante X di chiusura */
+  .close-modal {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    color: #ffd700;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .close-modal:hover {
+    color: #ffffff;
+  }
+
+  /* Canvas Neve (non interferisce con i clic del resto della pagina) */
+  #snow-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9990;
+    display: none;
+  }
+</style>
+
+<!-- ELEMENTI HTML -->
+<!-- Box Joiarara (Sinistra) -->
+<div id="box-joiarara" class="custom-box">
+  <span class="gold-star star-1">✦</span>
+  <span class="gold-star star-2">★</span>
+  <span class="gold-star star-3">✦</span>
+  <span class="box-label">Joiarara</span>
+</div>
+
+<!-- Finestra sotto Joiarara -->
+<div id="joiarara-modal" class="custom-modal">
+  <span id="close-joiarara" class="close-modal">&times;</span>
+  <strong style="color: #ffd700; display: block; margin-bottom: 6px;">✨ Joiarara</strong>
+  <p style="margin: 0; line-height: 1.5; color: #f3f3f3;">
+    Benvenuti nel mondo luminoso di Joiarara, dove ogni dettaglio brilla di magia e stile unico.
+  </p>
+</div>
+
+<!-- Box Ora e Data (Affianco a Neve) -->
+<div id="box-datetime" class="custom-box">
+  <span class="gold-star star-1">✦</span>
+  <span class="gold-star star-2">★</span>
+  <span class="gold-star star-3">✦</span>
+  <span class="box-label" style="font-size: 11px;">Ora e Data</span>
+</div>
+
+<!-- Finestra sotto Ora e Data -->
+<div id="datetime-modal" class="custom-modal">
+  <span id="close-datetime" class="close-modal">&times;</span>
+  <strong style="color: #ffd700; display: block; margin-bottom: 6px;">🕒 Ora e Data</strong>
+  <div id="italian-date" style="color: #f3f3f3; margin-bottom: 4px; text-transform: capitalize;"></div>
+  <div id="italian-time" style="color: #ffd700; font-size: 16px; font-weight: bold;"></div>
+</div>
+
+<!-- Box Neve (Destra - identico stile a Joiarara) -->
+<div id="box-neve" class="custom-box">
+  <span class="gold-star star-1">✦</span>
+  <span class="gold-star star-2">★</span>
+  <span class="gold-star star-3">✦</span>
+  <span class="box-label">Neve</span>
+</div>
+
+<!-- Canvas per l'effetto neve -->
+<canvas id="snow-canvas"></canvas>
+
+<!-- SCRIPT JAVASCRIPT -->
+<script>
+  (function() {
+    // 1. Gestione apertura/chiusura finestra Joiarara
+    const boxJoiarara = document.getElementById('box-joiarara');
+    const modalJoiarara = document.getElementById('joiarara-modal');
+    const closeJoiarara = document.getElementById('close-joiarara');
+
+    boxJoiarara.addEventListener('click', () => {
+      modalJoiarara.classList.toggle('open');
+    });
+
+    closeJoiarara.addEventListener('click', () => {
+      modalJoiarara.classList.remove('open');
+    });
+
+    // 2. Gestione apertura/chiusura e aggiornamento Ora e Data in italiano
+    const boxDatetime = document.getElementById('box-datetime');
+    const modalDatetime = document.getElementById('datetime-modal');
+    const closeDatetime = document.getElementById('close-datetime');
+    const dateEl = document.getElementById('italian-date');
+    const timeEl = document.getElementById('italian-time');
+
+    boxDatetime.addEventListener('click', () => {
+      modalDatetime.classList.toggle('open');
+    });
+
+    closeDatetime.addEventListener('click', () => {
+      modalDatetime.classList.remove('open');
+    });
+
+    function updateItalianDateTime() {
+      const now = new Date();
+      // Formato: es. "mercoledì 16 dicembre 2026"
+      const dateOptions = {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      };
+      // Formato: es. "10:25:30"
+      const timeOptions = {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      };
+
+      dateEl.textContent = now.toLocaleDateString('it-IT', dateOptions);
+      timeEl.textContent = now.toLocaleTimeString('it-IT', timeOptions);
+    }
+
+    updateItalianDateTime();
+    setInterval(updateItalianDateTime, 1000);
+
+    // 3. Gestione effetto Neve
+    const boxNeve = document.getElementById('box-neve');
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowActive = false;
+    let animationId;
+    let flakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createFlakes() {
+      flakes = [];
+      for (let i = 0; i < 100; i++) {
+        flakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 3 + 1,
+          d: Math.random() * 1 + 0.5
+        });
+      }
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+      }
+      ctx.fill();
+      moveSnow();
+      if (snowActive) {
+        animationId = requestAnimationFrame(drawSnow);
+      }
+    }
+
+    function moveSnow() {
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.5;
+        if (f.y > canvas.height) {
+          flakes[i] = { x: Math.random() * canvas.width, y: 0, r: f.r, d: f.d };
+        }
+      }
+    }
+
+    boxNeve.addEventListener('click', () => {
+      snowActive = !snowActive;
+      if (snowActive) {
+        canvas.style.display = 'block';
+        boxNeve.style.boxShadow = '0 0 15px rgba(255, 215, 0, 0.8)';
+        createFlakes();
+        drawSnow();
+      } else {
+        canvas.style.display = 'none';
+        boxNeve.style.boxShadow = '';
+        cancelAnimationFrame(animationId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    });
+  })();
+</script>
